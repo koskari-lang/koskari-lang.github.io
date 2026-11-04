@@ -1,0 +1,14 @@
+var x 6
+set! x 7
+incr! x
+
+def f [x y: 2]:
+  + x y
+
+class Counter:
+  def __init__ [self start: 0]:
+    set! self.n start
+
+  def bump [self]:
+    incr! self.n
+    self.n

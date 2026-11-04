@@ -1,0 +1,33 @@
+syntax retry:
+  syntax-rules []:
+    retry times body ...:
+      let []:
+        def again [left]:
+          try:
+            (begin body ...)
+          except [Exception as: e]:
+            if (> left 1):
+              again (- left 1)
+            else:
+              raise e
+        again times
+
+var attempts 0
+
+def flaky []:
+  global var attempts
+  incr! attempts
+  print f"attempt {attempts}"
+  when (< attempts 3):
+    raise (RuntimeError "not yet")
+  f"ok on attempt {attempts}"
+
+var result:
+  retry 5:
+    (flaky)
+
+print result
+;; attempt 1
+;; attempt 2
+;; attempt 3
+;; ok on attempt 3

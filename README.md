@@ -18,7 +18,8 @@ make purge      # remove build output and .venv
 ```
 
 The first build creates `.venv` and installs the pinned packages from
-`requirements.txt`.
+`requirements.txt`. The koskari pin there sets the version the landing
+page advertises.
 
 
 ## Layout
@@ -26,10 +27,14 @@ The first build creates `.venv` and installs the pinned packages from
 - `site/conf.py` -- Sphinx configuration
 - `site/_templates/index.html` -- the landing page, rendered as a Sphinx
   additional page
+- `site/samples/` -- the sample programs shown on the landing page
+- `site/_ext/samples.py` -- Sphinx extension that highlights the samples
+  with the lexer from the pinned koskari package and supplies the
+  release version shown on the landing page
 - `site/*.md` -- Markdown pages, rendered through the theme layout
 - `site/_themes/koskari/` -- the theme: page layout and stylesheets.
-  `style.css` is shared with the landing page in the koskari repository;
-  `site.css` holds this site's additions
+  `style.css` carries the tokens and landing-page components;
+  `site.css` holds the additions for other pages
 - `site/_static/` -- the Koskari mark, as SVG and PNG
 - `site/_extra/` -- copied verbatim to the site root: `CNAME`,
   `.nojekyll`, `robots.txt`, `llms.txt`, and `.well-known/`
@@ -48,7 +53,7 @@ The first build creates `.venv` and installs the pinned packages from
 ## Publishing
 
 `.github/workflows/deploy_site.yml` builds the site on every push and
-pull request. Pushes to `main` deploy the build to GitHub Pages. The
+pull request. Pushes to `master` deploy the build to GitHub Pages. The
 repository's Pages source must be set to GitHub Actions.
 
 
