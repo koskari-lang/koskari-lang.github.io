@@ -61,6 +61,7 @@ html_theme_path = ['_themes']
 
 html_additional_pages = {
     'index': 'index.html',
+    'try/index': 'try.html',
 }
 
 html_static_path = ['_static']
@@ -72,6 +73,7 @@ html_context = {
     'docs_url': 'https://docs.koskari.org',
     'github_url': 'https://github.com/koskari-lang/koskari',
     'license_label': "GPLv3 licensed",
+    'pyodide_url': 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/',
 }
 
 html_use_index = False

@@ -21,6 +21,15 @@ The first build creates `.venv` and installs the pinned packages from
 `requirements.txt`. The koskari pin there sets the version the landing
 page advertises.
 
+The interactive page at `/try/` installs the pinned koskari from PyPI, so
+it needs that release to carry a Pyodide wheel. To work ahead of one,
+point `KOSKARI_WHEEL` at a wheel built by `make wheel-pyodide` in the
+koskari repository, and the build serves it beside the page:
+
+```bash
+KOSKARI_WHEEL=/path/to/koskari-...-wasm32.whl make preview
+```
+
 
 ## Layout
 
@@ -28,6 +37,9 @@ page advertises.
 - `site/_templates/index.html` -- the landing page, rendered as a Sphinx
   additional page
 - `site/samples/` -- the sample programs shown on the landing page
+- `site/_templates/try.html`, `site/_static/try/` -- the interactive
+  examples page: an xterm.js terminal, with the Koskari session in a Web
+  Worker running Pyodide
 - `site/_ext/samples.py` -- Sphinx extension that highlights the samples
   with the lexer from the pinned koskari package and supplies the
   release version shown on the landing page

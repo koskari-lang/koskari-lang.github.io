@@ -37,4 +37,58 @@
   .ko-prose h1 { font-size: 34px; }
 }
 
+/* === Try page === */
+
+.ko-code-try {
+  margin-left: auto;
+  font-family: var(--ko-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ko-accent);
+  text-decoration: none;
+}
+
+.ko-code-try:hover { text-decoration: underline; }
+
+.ko-try-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+
+.ko-try-sample {
+  padding: 4px 12px;
+  border-radius: var(--ko-radius-pill);
+  background: var(--ko-bg-pill);
+  color: var(--ko-fg-nav);
+  font-family: var(--ko-font-mono);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.ko-try-sample:hover { color: var(--ko-accent); }
+
+.ko-try-restart {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--ko-border-btn);
+  border-radius: var(--ko-radius-sm);
+  background: var(--ko-bg-card);
+  color: var(--ko-btn-secondary-fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ko-try-terminal {
+  height: min(62vh, 620px);
+  min-height: 320px;
+  padding: 12px;
+  border-radius: var(--ko-radius-md);
+  background: var(--ko-bg-ink);
+  overflow: hidden;
+}
+
 /* The end. */

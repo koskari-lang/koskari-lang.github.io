@@ -25,9 +25,12 @@ landing page and the documentation highlight the same way.
 """
 
 
+import json
 from html import escape
 from importlib.metadata import version as dist_version
+from os import environ
 from pathlib import Path
+from shutil import copy
 
 from markupsafe import Markup
 from packaging.version import Version
@@ -48,6 +51,11 @@ SAMPLE_NAMES = (
 )
 
 LANDING_PAGE = 'index'
+TRY_PAGE = 'try/index'
+
+# A wheel to serve beside the try page in place of the published one,
+# for working on the page ahead of a release
+WHEEL_VARIABLE = 'KOSKARI_WHEEL'
 
 
 def token_classes():
@@ -134,9 +142,22 @@ def samples(srcdir):
         key = name.replace('.', '_').replace('-', '_')
         found[key] = {
             'filename': name,
+            'id': Path(name).stem,
+            'source': source,
             'code': highlight_sample(source, name),
         }
     return found
+
+
+def script_json(value):
+    """
+    Serialize a value for an inline script element
+
+    :param value: JSON-serializable value
+    :return: Markup that cannot close the script element
+    """
+
+    return Markup(json.dumps(value).replace("<", "\\u003c"))
 
 
 def koskari_version():
@@ -155,20 +176,58 @@ def koskari_version():
     return version.base_version
 
 
-def landing_context(app, pagename, templatename, context, doctree):
+def try_context(context, found):
     """
-    Add the samples and version to the landing page context
+    Add the session configuration and runnable samples to the try page
+    context
+
+    :param context: the page context
+    :param found: the samples from samples()
     """
 
-    if pagename != LANDING_PAGE:
+    runnable = [
+        {key: sample[key] for key in ('id', 'filename', 'source')}
+        for sample in found.values()
+        if sample['filename'].endswith('.ki')]
+    wheel = environ.get(WHEEL_VARIABLE)
+
+    context['try_samples'] = runnable
+    context['try_samples_json'] = script_json(runnable)
+    context['try_config'] = script_json({
+        'pyodide': context['pyodide_url'],
+        'version': dist_version('koskari'),
+        'wheel': f"/try/{Path(wheel).name}" if wheel else None,
+    })
+
+
+def page_context(app, pagename, templatename, context, doctree):
+    """
+    Add the samples and version to the landing and try page contexts
+    """
+
+    if pagename not in (LANDING_PAGE, TRY_PAGE):
         return
 
-    context['samples'] = samples(app.srcdir)
+    found = samples(app.srcdir)
+    context['samples'] = found
     context['version'] = koskari_version()
+    if pagename == TRY_PAGE:
+        try_context(context, found)
+
+
+def copy_wheel(app, exception):
+    """
+    Copy a wheel named by the environment beside the try page
+    """
+
+    wheel = environ.get(WHEEL_VARIABLE)
+    if wheel and not exception:
+        copy(wheel, Path(app.outdir) / 'try')
 
 
 def setup(app):
-    app.connect('html-page-context', landing_context)
+    app.connect('html-page-context', page_context)
+    app.connect('build-finished', copy_wheel)
     return {
         'parallel_read_safe': True,
         'parallel_write_safe': True,
