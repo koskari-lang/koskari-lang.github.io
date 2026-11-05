@@ -1,16 +1,14 @@
 syntax retry:
   syntax-rules []:
     retry times body ...:
-      let []:
-        def again [left]:
-          try:
-            (begin body ...)
-          except [Exception as: e]:
-            if (> left 1):
-              again (- left 1)
-            else:
-              raise e
-        again times
+      let loop [[left times]]:
+        try:
+          (begin body ...)
+        except [Exception as: e]:
+          if (> left 1):
+            loop (- left 1)
+          else:
+            raise e
 
 var attempts 0
 
