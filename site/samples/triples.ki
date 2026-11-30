@@ -1,0 +1,13 @@
+import-from koskari.solve amb require solve
+
+def triples [limit]:
+  solve:
+    lambda []:
+      var a (amb (range 1 limit))
+      var b (amb (range a limit))
+      var c (amb (range b limit))
+      require (== (+ (* a a) (* b b)) (* c c))
+      #(a b c)
+
+print (triples 20)
+;; [(3, 4, 5), (5, 12, 13), (6, 8, 10), (8, 15, 17), (9, 12, 15)]

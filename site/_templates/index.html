@@ -3,7 +3,7 @@
 {%- block title %}Koskari -- a Lisp that lives with Python{% endblock %}
 
 {%- block meta %}
-  <meta name="description" content="Koskari is a Lisp that runs on its own stackless evaluator inside CPython. It awaits without async markers, reads indentation as layout, and takes Python modules, classes, and objects both ways.">
+  <meta name="description" content="Koskari is a Lisp that runs on its own evaluator in the same process as Python, working with Python's modules, classes, and objects directly. It adds macros, continuations, references, dynamic extents, and async without the async keyword, in a layout syntax that mixes freely with s-expressions.">
   <meta property="og:title" content="Koskari">
   <meta property="og:description" content="A Lisp that lives with Python. First-class continuations, ambient async, indentation layout.">
   <meta property="og:type" content="website">
@@ -12,16 +12,126 @@
   <link rel="canonical" href="https://koskari.org/">
 {%- endblock %}
 
+{%- block brand_extra %}
+      <span class="ko-version">v{{ version }}</span>
+{%- endblock %}
+
+{%- block nav_links %}
+    <div class="ko-nav-links">
+      <a class="ko-link" href="{{ docs_url }}/">Docs</a>
+      <a class="ko-link" href="#examples">Examples</a>
+      <a class="ko-link" href="#install">Install</a>
+      <a class="ko-link" href="{{ github_url }}">GitHub</a>
+    </div>
+{%- endblock %}
+
 {%- block content %}
-  <section class="ko-soon">
-    <img class="ko-soon-mark" src="/_static/koskari-icon.svg" alt="" width="132" height="132">
-    <h1 class="ko-h1">A Lisp that lives<br><span class="ko-accent">with Python.</span></h1>
-    <p class="ko-lede">Koskari is a Lisp that runs on its own stackless evaluator inside CPython. It awaits without async markers, reads indentation as layout, and takes Python modules, classes, and objects both ways.</p>
-    <span class="ko-soon-pill">Coming soon</span>
+  <section class="ko-opening">
+    <div>
+      <h1 class="ko-h1">A Lisp that lives<br><span class="ko-accent">with Python.</span></h1>
+      <p class="ko-lede ko-lede-lead">Koskari runs on <a class="ko-text-link" href="{{ docs_url }}/reference/vm/">its own evaluator</a> in the same process as Python, and works with Python's objects directly. It <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/interop/">imports Python modules</a>, <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/classes-and-objects/">subclasses Python classes</a>, and hands its own objects back to Python code. It also brings what Python lacks: macros, continuations, references to variables and attributes, <a class="ko-text-link" href="{{ docs_url }}/guide/dynamic-extents/">dynamic extents</a> for setup and cleanup, and async functions that need no <span class="ko-inline-code">async</span> keyword.</p>
+      <p class="ko-lede">Its <a class="ko-text-link" href="{{ docs_url }}/guide/layout-and-s-expressions/">layout syntax</a> lets indentation carry the structure and parentheses carry the expressions. Both read to the same <span class="ko-nowrap">s-expressions</span>, so they mix freely and macros never see the difference.</p>
+      <div class="ko-cta-row">
+        <a class="ko-btn ko-btn-primary" href="{{ docs_url }}/quickstart/">Quickstart</a>
+        <a class="ko-btn ko-btn-secondary" href="{{ docs_url }}/tutorials/beginner/">Learn Koskari</a>
+      </div>
+      <div class="ko-install">
+        <span class="ko-install-cmd"><span class="ko-prompt">$</span> pip install "koskari[repl]"</span>
+        <span class="ko-install-soon">Pre-alpha</span>
+      </div>
+    </div>
+    <div>
+      <div class="ko-code-window ko-code-opening">
+        <div class="ko-code-chrome">
+          <span class="ko-code-filename">{{ samples.move_ki.filename }}</span>
+        <a class="ko-code-try" href="/try/#{{ samples.move_ki.id }}">Try it</a>
+        </div>
+        <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.move_ki.code }}</pre></div>
+      </div>
+      <p class="ko-compare-caption">The <span class="ko-inline-code">&amp;</span> passes a <a class="ko-text-link" href="{{ docs_url }}/guide/bindings-and-refs/">reference</a> instead of a value, so one <span class="ko-inline-code">move!</span> works on a dict item, a list index, or an attribute. Python has no direct equivalent.</p>
+    </div>
   </section>
 
-  <section class="ko-download ko-soon-agents">
-    <h2 class="ko-download-title">For agents</h2>
-    <p class="ko-download-lede">The documentation and a corpus of verified example programs are served over MCP at <span class="ko-soon-code">https://corpus.koskari.org/mcp</span>. A summary for language models is at <a class="ko-ink-link" href="/llms.txt">/llms.txt</a>.</p>
+  <section id="beside" class="ko-section ko-section-tight">
+    <h2 class="ko-label ko-label-tight">Python beside Koskari</h2>
+    <div class="ko-compare">
+      <div class="ko-code-window">
+        <div class="ko-code-chrome">
+          <span class="ko-code-filename">{{ samples.shapes_py.filename }}</span>
+        </div>
+        <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.shapes_py.code }}</pre></div>
+      </div>
+      <div class="ko-code-window">
+        <div class="ko-code-chrome">
+          <span class="ko-code-filename">{{ samples.shapes_ki.filename }}</span>
+        <a class="ko-code-try" href="/try/#{{ samples.shapes_ki.id }}">Try it</a>
+        </div>
+        <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.shapes_ki.code }}</pre></div>
+      </div>
+    </div>
+    <p class="ko-compare-caption">Python's <span class="ko-inline-code">=</span> splits into <span class="ko-inline-code">var</span> for a new name and <span class="ko-inline-code">set!</span> for one that exists, and a parameter list is written in brackets. <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/map/">The map from Python</a> covers imports, attributes, control flow, and literals.</p>
+  </section>
+
+  <section id="examples" class="ko-section ko-section-tight">
+    <h2 class="ko-label ko-label-tight">What it looks like</h2>
+
+    <h3 class="ko-section-title">Async without the marker</h3>
+    <p class="ko-section-lede"><span class="ko-inline-code">fetch</span> reads like plain synchronous code and isn't marked async. Calling <span class="ko-inline-code">sleep</span> simply waits. For concurrency, <span class="ko-inline-code">defer</span> each call and hand them to <span class="ko-inline-code">gather</span>, the one place you <a class="ko-text-link" href="{{ docs_url }}/guide/demand-async-and-defer/">await by hand</a>.</p>
+    <div class="ko-code-window">
+      <div class="ko-code-chrome">
+        <span class="ko-code-filename">{{ samples.fetch_ki.filename }}</span>
+      <a class="ko-code-try" href="/try/#{{ samples.fetch_ki.id }}">Try it</a>
+      </div>
+      <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.fetch_ki.code }}</pre></div>
+    </div>
+
+    <h3 class="ko-section-title ko-section-title-spaced">A macro that retries</h3>
+    <p class="ko-section-lede">Python's <span class="ko-inline-code">with</span> can't re-run its block, so retrying usually means a decorator. <span class="ko-inline-code">retry</span> is a <a class="ko-text-link" href="{{ docs_url }}/guide/macros-and-hygiene/">macro</a>, so it can. It's written in the same layout as the code calling it, and its internal names can't collide with yours.</p>
+    <div class="ko-code-window">
+      <div class="ko-code-chrome">
+        <span class="ko-code-filename">{{ samples.retry_ki.filename }}</span>
+      <a class="ko-code-try" href="/try/#{{ samples.retry_ki.id }}">Try it</a>
+      </div>
+      <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.retry_ki.code }}</pre></div>
+    </div>
+
+    <h3 class="ko-section-title ko-section-title-spaced">A search, with no search engine</h3>
+    <p class="ko-section-lede">Read it as if <span class="ko-inline-code">amb</span> always guesses right. When <span class="ko-inline-code">require</span> fails, the search backs up and tries the next choice. There's no solver underneath: <span class="ko-inline-code">amb</span> is an ordinary function built on <a class="ko-text-link" href="{{ docs_url }}/reference/runtime/koskari-solve/">delimited continuations</a>.</p>
+    <div class="ko-code-window">
+      <div class="ko-code-chrome">
+        <span class="ko-code-filename">{{ samples.triples_ki.filename }}</span>
+      <a class="ko-code-try" href="/try/#{{ samples.triples_ki.id }}">Try it</a>
+      </div>
+      <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.triples_ki.code }}</pre></div>
+    </div>
+  </section>
+
+  <section class="ko-section ko-section-tight">
+    <h2 class="ko-label ko-label-tight">Documentation</h2>
+    <p class="ko-doc-line"><a class="ko-text-link" href="{{ docs_url }}/quickstart/">Quickstart</a> &middot; <a class="ko-text-link" href="{{ docs_url }}/tutorials/beginner/">Little Koskari</a> &middot; <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/">From Python</a> &middot; <a class="ko-text-link" href="{{ docs_url }}/guide/">Guide</a> &middot; <a class="ko-text-link" href="{{ docs_url }}/reference/">Reference</a> &middot; <a class="ko-text-link" href="{{ docs_url }}/reference/api/">Python API</a> &middot; <a class="ko-text-link" href="{{ docs_url }}/faq/">FAQ</a></p>
+  </section>
+
+  <section id="install" class="ko-download">
+    <div class="ko-download-grid">
+      <div>
+        <h2 class="ko-download-title">Get Koskari</h2>
+        <p class="ko-download-lede">Koskari is pre-alpha. A new <strong class="ko-download-strong">v{{ version }}</strong> snapshot reaches PyPI each week, and <a class="ko-ink-link" href="{{ docs_url }}/project/release-and-versioning/">the language can still change</a> between them, so pin a version if you build on it. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#which-python-versions-and-platforms">runs on CPython 3.9 through 3.14 on Linux and macOS</a>. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#what-is-it-not">isn't a replacement for Python</a>: it runs alongside it, and a Python program can <a class="ko-ink-link" href="{{ docs_url }}/guide/hosting-from-python/">embed it</a>.</p>
+        <div class="ko-platform-tags">
+          <span class="ko-platform-tag">Linux</span>
+          <span class="ko-platform-tag">macOS</span>
+          <span class="ko-platform-tag">CPython 3.9-3.14</span>
+        </div>
+      </div>
+      <div class="ko-download-cmds">
+        <div class="ko-cmd-box">
+          <div class="ko-cmd-label">PyPI</div>
+          <div class="ko-cmd-line"><span class="ko-cmd-prompt">$</span> pip install "koskari[repl]"</div>
+        </div>
+        <div class="ko-cmd-box">
+          <div class="ko-cmd-label">From source</div>
+          <div class="ko-cmd-line"><span class="ko-cmd-prompt">$</span> git clone {{ github_url }}</div>
+        </div>
+      </div>
+    </div>
   </section>
 {%- endblock %}

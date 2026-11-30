@@ -125,6 +125,7 @@ body {
   padding: 3px 8px;
   border-radius: var(--ko-radius-pill);
   margin-left: 4px;
+  white-space: nowrap;
 }
 
 .ko-nav-links {
@@ -169,6 +170,8 @@ body {
   padding: 72px var(--ko-pad-x) 60px;
 }
 
+.ko-opening > div { min-width: 0; }
+
 .ko-h1 {
   font-family: var(--ko-font-display);
   font-weight: 700;
@@ -187,6 +190,11 @@ body {
   max-width: 34em;
   margin: 0 0 32px;
 }
+
+.ko-nowrap { white-space: nowrap; }
+
+/* A lede followed by another lede paragraph */
+.ko-lede-lead { margin-bottom: 14px; }
 
 .ko-cta-row {
   display: flex;
@@ -509,6 +517,7 @@ body {
 @media (max-width: 860px) {
   .ko-opening { grid-template-columns: 1fr; }
   .ko-download-grid { grid-template-columns: 1fr; }
+  .ko-download-grid > div { min-width: 0; }
   .ko-compare { grid-template-columns: 1fr; }
   .ko-code-opening .ko-code-pre { font-size: 13.5px; }
 }
@@ -516,7 +525,8 @@ body {
 @media (max-width: 620px) {
   :root { --ko-pad-x: 24px; }
 
-  .ko-nav-links { flex-wrap: wrap; gap: 14px; font-size: 14px; }
+  .ko-nav { flex-wrap: wrap; gap: 12px; }
+  .ko-nav-links { flex-wrap: wrap; gap: 18px; font-size: 14px; }
   .ko-h1 { font-size: 44px; }
   .ko-download { padding: 32px 24px; }
 }

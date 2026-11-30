@@ -1,0 +1,22 @@
+import asyncio
+import-from asyncio sleep
+import-from time perf_counter
+
+def fetch [name delay]:
+  sleep delay
+  f"{name} took {delay}s"
+
+@entry-point
+def main []:
+  print (fetch "solo" 0.1)
+  var start (perf_counter)
+  var jobs:
+    list-each [d #[0.3 0.1 0.2]]:
+      defer fetch f"job-{d}" d
+  var [a b c] (await (asyncio.gather *: jobs))
+  print a b c
+  var elapsed (- (perf_counter) start)
+  print f"all three in {elapsed:.2f}s"
+;; solo took 0.1s
+;; job-0.3 took 0.3s job-0.1 took 0.1s job-0.2 took 0.2s
+;; all three in 0.30s

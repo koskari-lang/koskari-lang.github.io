@@ -16,7 +16,8 @@
 conf
 
 Sphinx configuration for the koskari.org site. The landing page is a
-template rendered through html_additional_pages; Markdown sources
+template rendered through html_additional_pages, with its samples and
+version supplied by the samples extension under _ext; Markdown sources
 render through the koskari theme layout. Files under _extra are copied
 verbatim to the site root, dotfiles included.
 
@@ -25,12 +26,20 @@ verbatim to the site root, dotfiles included.
 """
 
 
+import sys
+from pathlib import Path
+
+
+sys.path.insert(0, str(Path(__file__).parent / '_ext'))
+
+
 project = 'Koskari'
 author = "Christopher O'Brien"
 copyright = f"2025-2026, {author}"
 
 extensions = [
     'myst_parser',
+    'samples',
 ]
 
 source_suffix = {
@@ -52,12 +61,20 @@ html_theme_path = ['_themes']
 
 html_additional_pages = {
     'index': 'index.html',
+    'try/index': 'try.html',
 }
 
 html_static_path = ['_static']
 html_extra_path = ['_extra']
 
 html_baseurl = 'https://koskari.org/'
+
+html_context = {
+    'docs_url': 'https://docs.koskari.org',
+    'github_url': 'https://github.com/koskari-lang/koskari',
+    'license_label': "GPLv3 licensed",
+    'pyodide_url': 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/',
+}
 
 html_use_index = False
 html_domain_indices = False

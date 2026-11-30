@@ -28,7 +28,9 @@
     <a class="ko-brand ko-brand-link" href="/">
       <img src="/_static/koskari-icon.svg" alt="" width="34" height="34">
       <span class="ko-brand-name">Koskari</span>
+      {%- block brand_extra %}{% endblock %}
     </a>
+    {%- block nav_links %}{% endblock %}
   </nav>
 
   <main>
@@ -44,7 +46,7 @@
       <img src="/_static/koskari-icon.svg" alt="" width="26" height="26">
       <span class="ko-footer-name">Koskari</span>
     </div>
-    <div class="ko-footer-meta">GPLv3 licensed &middot; <span class="ko-footer-end"># The end.</span></div>
+    <div class="ko-footer-meta">{{ license_label }} &middot; <span class="ko-footer-end"># The end.</span></div>
   </footer>
 
 </div>

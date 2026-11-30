@@ -1,2 +1,4 @@
+koskari[pygments]==0.3.0.dev20261130
 myst-parser==5.1.0
+pygments==2.20.0
 sphinx==9.1.0

@@ -1,0 +1,44 @@
+{%- extends "layout.html" %}
+
+{%- block title %}Try Koskari{% endblock %}
+
+{%- block meta %}
+  <meta name="description" content="Run Koskari in your browser: each example loads into a live session you can keep typing in.">
+  <link rel="canonical" href="https://koskari.org/try/">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+{%- endblock %}
+
+{%- block brand_extra %}
+      <span class="ko-version">v{{ version }}</span>
+{%- endblock %}
+
+{%- block nav_links %}
+    <div class="ko-nav-links">
+      <a class="ko-link" href="{{ docs_url }}/">Docs</a>
+      <a class="ko-link" href="/#examples">Examples</a>
+      <a class="ko-link" href="/#install">Install</a>
+      <a class="ko-link" href="{{ github_url }}">GitHub</a>
+    </div>
+{%- endblock %}
+
+{%- block content %}
+  <section class="ko-section ko-try">
+    <h1 class="ko-section-title">Try Koskari</h1>
+    <p class="ko-section-lede">A real session, running in your browser. Pick an example to load it, then keep typing. The first load downloads about 12 MB.</p>
+    <div class="ko-try-bar">
+      <a class="ko-try-sample" href="#">Empty session</a>
+      {%- for sample in try_samples %}
+      <a class="ko-try-sample" href="#{{ sample.id }}">{{ sample.filename }}</a>
+      {%- endfor %}
+      <button id="try-restart" class="ko-try-restart" type="button">Restart</button>
+    </div>
+    <div class="ko-try-terminal"><div id="try-terminal" class="ko-try-screen"></div></div>
+    <noscript><p class="ko-section-lede">The session needs JavaScript.</p></noscript>
+  </section>
+
+  <script id="try-config" type="application/json">{{ try_config }}</script>
+  <script id="try-samples" type="application/json">{{ try_samples_json }}</script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+  <script src="/_static/try/try.js?v={{ try_scripts_version }}"></script>
+{%- endblock %}
