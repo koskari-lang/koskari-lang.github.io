@@ -3,7 +3,7 @@
 {%- block title %}Koskari -- a Lisp that lives with Python{% endblock %}
 
 {%- block meta %}
-  <meta name="description" content="Koskari is a Lisp that runs inside CPython and shares its world: import Python modules, subclass Python classes, and pass objects freely in both directions. It adds macros, continuations, and async that needs no markers, written in indentation.">
+  <meta name="description" content="Koskari is a Lisp that runs on its own evaluator in the same process as Python, working with Python's modules, classes, and objects directly. It adds macros, continuations, references, dynamic extents, and async without the async keyword, in a layout syntax that mixes freely with s-expressions.">
   <meta property="og:title" content="Koskari">
   <meta property="og:description" content="A Lisp that lives with Python. First-class continuations, ambient async, indentation layout.">
   <meta property="og:type" content="website">
@@ -29,7 +29,8 @@
   <section class="ko-opening">
     <div>
       <h1 class="ko-h1">A Lisp that lives<br><span class="ko-accent">with Python.</span></h1>
-      <p class="ko-lede">Koskari is a Lisp that <a class="ko-text-link" href="{{ docs_url }}/reference/vm/">runs inside CPython</a> and shares its world: <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/interop/">import Python modules</a>, <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/classes-and-objects/">subclass Python classes</a>, and pass objects freely in both directions. On top of that it adds macros, continuations, and <a class="ko-text-link" href="{{ docs_url }}/guide/demand-async-and-defer/">async that needs no markers</a>, all written in <a class="ko-text-link" href="{{ docs_url }}/guide/layout-and-s-expressions/">indentation</a> instead of a wall of parentheses.</p>
+      <p class="ko-lede ko-lede-lead">Koskari runs on <a class="ko-text-link" href="{{ docs_url }}/reference/vm/">its own evaluator</a> in the same process as Python, and works with Python's objects directly. It <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/interop/">imports Python modules</a>, <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/classes-and-objects/">subclasses Python classes</a>, and hands its own objects back to Python code. It also brings what Python lacks: macros, continuations, references to variables and attributes, <a class="ko-text-link" href="{{ docs_url }}/guide/dynamic-extents/">dynamic extents</a> for setup and cleanup, and async functions that need no <span class="ko-inline-code">async</span> keyword.</p>
+      <p class="ko-lede">Its <a class="ko-text-link" href="{{ docs_url }}/guide/layout-and-s-expressions/">layout syntax</a> lets indentation carry the structure and parentheses carry the expressions. Both read to the same <span class="ko-nowrap">s-expressions</span>, so they mix freely and macros never see the difference.</p>
       <div class="ko-cta-row">
         <a class="ko-btn ko-btn-primary" href="{{ docs_url }}/quickstart/">Quickstart</a>
         <a class="ko-btn ko-btn-secondary" href="{{ docs_url }}/tutorials/beginner/">Learn Koskari</a>

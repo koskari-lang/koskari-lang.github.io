@@ -191,6 +191,11 @@ body {
   margin: 0 0 32px;
 }
 
+.ko-nowrap { white-space: nowrap; }
+
+/* A lede followed by another lede paragraph */
+.ko-lede-lead { margin-bottom: 14px; }
+
 .ko-cta-row {
   display: flex;
   align-items: center;
