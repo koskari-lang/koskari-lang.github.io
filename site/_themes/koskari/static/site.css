@@ -91,4 +91,16 @@
   overflow: hidden;
 }
 
+/* The fit addon sizes the terminal to its parent's height less the
+   terminal's own padding, so the padding lives on the frame above and
+   this box gives the terminal exactly the space it can draw in. */
+.ko-try-screen {
+  height: 100%;
+}
+
+.ko-try-screen .xterm-viewport {
+  scrollbar-color: #4a4236 transparent;
+  scrollbar-width: thin;
+}
+
 /* The end. */

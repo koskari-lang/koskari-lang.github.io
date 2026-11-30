@@ -50,6 +50,9 @@ term.loadAddon(fit);
 term.open(document.getElementById("try-terminal"));
 fit.fit();
 addEventListener("resize", () => fit.fit());
+// The cell size is measured from the font, so measure again once the
+// web font has replaced the fallback.
+document.fonts.ready.then(() => fit.fit());
 
 
 let worker = null;
