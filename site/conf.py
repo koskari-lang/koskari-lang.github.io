@@ -72,6 +72,9 @@ html_baseurl = 'https://koskari.org/'
 html_context = {
     'docs_url': 'https://docs.koskari.org',
     'github_url': 'https://github.com/koskari-lang/koskari',
+    'pypi_url': 'https://pypi.org/project/koskari/',
+    'corpus_url': 'https://corpus.koskari.org',
+    'dataset_url': 'https://huggingface.co/datasets/koskari/koskari',
     'license_label': "GPLv3 licensed",
     'pyodide_url': 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/',
 }

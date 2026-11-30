@@ -50,6 +50,7 @@
       <a class="ko-link" href="{{ docs_url }}/">Docs</a>
       <a class="ko-link" href="#examples">Examples</a>
       <a class="ko-link" href="#install">Install</a>
+      <a class="ko-link" href="#agents">Agents</a>
       <a class="ko-link" href="{{ github_url }}">GitHub</a>
     </div>
 {%- endblock %}
@@ -144,7 +145,7 @@
     <div class="ko-download-grid">
       <div>
         <h2 class="ko-download-title">Get Koskari</h2>
-        <p class="ko-download-lede">Koskari is pre-alpha. A new <strong class="ko-download-strong">v{{ version }}</strong> snapshot reaches PyPI each week, and <a class="ko-ink-link" href="{{ docs_url }}/project/release-and-versioning/">the language can still change</a> between them, so pin a version if you build on it. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#which-python-versions-and-platforms">runs on CPython 3.9 through 3.14 on Linux and macOS</a>. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#what-is-it-not">isn't a replacement for Python</a>: it runs alongside it, and a Python program can <a class="ko-ink-link" href="{{ docs_url }}/guide/hosting-from-python/">embed it</a>.</p>
+        <p class="ko-download-lede">Koskari is pre-alpha. A new <strong class="ko-download-strong">v{{ version }}</strong> snapshot reaches <a class="ko-ink-link" href="{{ pypi_url }}">PyPI</a> each week, and <a class="ko-ink-link" href="{{ docs_url }}/project/release-and-versioning/">the language can still change</a> between them, so pin a version if you build on it. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#which-python-versions-and-platforms">runs on CPython 3.9 through 3.14 on Linux and macOS</a>. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#what-is-it-not">isn't a replacement for Python</a>: it runs alongside it, and a Python program can <a class="ko-ink-link" href="{{ docs_url }}/guide/hosting-from-python/">embed it</a>.</p>
         <div class="ko-platform-tags">
           <span class="ko-platform-tag">Linux</span>
           <span class="ko-platform-tag">macOS</span>
@@ -153,12 +154,31 @@
       </div>
       <div class="ko-download-cmds">
         <div class="ko-cmd-box">
-          <div class="ko-cmd-label">PyPI</div>
+          <div class="ko-cmd-label"><a class="ko-cmd-label-link" href="{{ pypi_url }}">PyPI</a></div>
           <div class="ko-cmd-line"><span class="ko-cmd-prompt">$</span> pip install "koskari[repl]"</div>
         </div>
         <div class="ko-cmd-box">
           <div class="ko-cmd-label">From source</div>
           <div class="ko-cmd-line"><span class="ko-cmd-prompt">$</span> git clone {{ github_url }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents" class="ko-download ko-agents">
+    <div class="ko-download-grid">
+      <div>
+        <h2 class="ko-download-title">For agents</h2>
+        <p class="ko-download-lede">The documentation and a corpus of verified example programs are served over MCP from <a class="ko-ink-link" href="{{ corpus_url }}/">corpus.koskari.org</a>, with no authentication. The same corpus is published as a <a class="ko-ink-link" href="{{ dataset_url }}">dataset on Hugging Face</a>. A summary for language models is at <a class="ko-ink-link ko-nowrap" href="/llms.txt">/llms.txt</a>.</p>
+      </div>
+      <div class="ko-download-cmds">
+        <div class="ko-cmd-box">
+          <div class="ko-cmd-label"><a class="ko-cmd-label-link" href="{{ corpus_url }}/">MCP</a></div>
+          <div class="ko-cmd-line"><a class="ko-cmd-link" href="{{ corpus_url }}/mcp">{{ corpus_url }}/mcp</a></div>
+        </div>
+        <div class="ko-cmd-box">
+          <div class="ko-cmd-label"><a class="ko-cmd-label-link" href="/llms.txt">llms.txt</a></div>
+          <div class="ko-cmd-line"><a class="ko-cmd-link" href="/llms.txt">https://koskari.org/llms.txt</a></div>
         </div>
       </div>
     </div>

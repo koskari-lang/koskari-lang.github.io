@@ -462,6 +462,17 @@ body {
   margin-bottom: 8px;
 }
 
+.ko-cmd-label-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--ko-fg-ink-dim);
+}
+
+.ko-cmd-label-link:hover {
+  color: var(--ko-accent-bright);
+}
+
 .ko-cmd-line {
   font-family: var(--ko-font-mono);
   font-size: 13.5px;
@@ -470,6 +481,19 @@ body {
 }
 
 .ko-cmd-prompt { color: var(--ko-fg-ink-prompt); }
+
+.ko-cmd-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ko-cmd-link:hover {
+  color: var(--ko-accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ko-agents { margin-top: -40px; }
 
 /* === Footer === */
 
