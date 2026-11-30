@@ -352,7 +352,8 @@ function restart(notice) {
   if (notice)
     term.write(`${DIM}${notice}${RESET}\n`);
 
-  worker = new Worker("/_static/try/worker.js", { type: "module" });
+  worker = new Worker(`/_static/try/worker.js?v=${CONFIG.scripts}`,
+                      { type: "module" });
   worker.onmessage = ({ data }) => HANDLERS[data.type](data);
   worker.onerror = ({ message }) => session_over(`The session stopped: ${message}`);
   worker.postMessage({

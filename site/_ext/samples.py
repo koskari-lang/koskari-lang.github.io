@@ -26,6 +26,7 @@ landing page and the documentation highlight the same way.
 
 
 import json
+from hashlib import sha256
 from html import escape
 from importlib.metadata import version as dist_version
 from os import environ
@@ -52,6 +53,7 @@ SAMPLE_NAMES = (
 
 LANDING_PAGE = 'index'
 TRY_PAGE = 'try/index'
+TRY_SCRIPTS = ('try.js', 'worker.js')
 
 # A wheel to serve beside the try page in place of the published one,
 # for working on the page ahead of a release
@@ -238,13 +240,33 @@ def koskari_version():
     return version.base_version
 
 
-def try_context(context, found):
+def try_scripts_version(srcdir):
+    """
+    Content hash of the try page scripts
+
+    The page and its worker load these scripts by fixed paths, so a
+    browser holding an older copy of one would run it against the new
+    other. The hash goes on their URLs so each build's pair loads
+    together.
+
+    :param srcdir: the Sphinx source directory
+    :return: short hex digest of the scripts' contents
+    """
+
+    digest = sha256()
+    for name in TRY_SCRIPTS:
+        digest.update((Path(srcdir) / '_static' / 'try' / name).read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def try_context(context, found, srcdir):
     """
     Add the session configuration and runnable samples to the try page
     context
 
     :param context: the page context
     :param found: the samples from samples()
+    :param srcdir: the Sphinx source directory
     """
 
     runnable = [
@@ -253,7 +275,9 @@ def try_context(context, found):
         for sample in found.values()
         if sample['filename'].endswith('.ki')]
     wheel = environ.get(WHEEL_VARIABLE)
+    scripts = try_scripts_version(srcdir)
 
+    context['try_scripts_version'] = scripts
     context['try_samples'] = runnable
     context['try_samples_json'] = script_json(runnable)
     context['try_config'] = script_json({
@@ -261,6 +285,7 @@ def try_context(context, found):
         'version': dist_version('koskari'),
         'wheel': f"/try/{Path(wheel).name}" if wheel else None,
         'styles': kind_styles(),
+        'scripts': scripts,
     })
 
 
@@ -276,7 +301,7 @@ def page_context(app, pagename, templatename, context, doctree):
     context['samples'] = found
     context['version'] = koskari_version()
     if pagename == TRY_PAGE:
-        try_context(context, found)
+        try_context(context, found, app.srcdir)
 
 
 def copy_wheel(app, exception):
