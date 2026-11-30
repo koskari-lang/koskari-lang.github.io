@@ -64,8 +64,41 @@ const history = [];
 let history_at = 0;
 
 
+// The worker colors a line asynchronously. Until a line's colored form
+// arrives it is drawn with the last colored prefix it extends, or plain,
+// then drawn again if still current. A sent line waits briefly for its
+// colors so it stays colored in the scrollback.
+const COLOR_WAIT_MS = 150;
+let colored = { text: "", ansi: "" };
+let requested = null;
+let sending = null;
+
+
+function render(text) {
+  if (colored.text === text)
+    return colored.ansi;
+  if (worker && text.trim() && requested !== text) {
+    requested = text;
+    worker.postMessage({ type: "color", text });
+  }
+  if (colored.text && text.startsWith(colored.text))
+    return colored.ansi + text.slice(colored.text.length);
+  return text;
+}
+
+
+function take_colored(text, ansi) {
+  colored = { text, ansi };
+  if (prompt === null || buffer !== text)
+    return;
+  redraw();
+  if (sending === text)
+    finish_send(text);
+}
+
+
 function redraw() {
-  term.write(ERASE_LINE + prompt + buffer);
+  term.write(ERASE_LINE + prompt + render(buffer));
   const back = buffer.length - cursor;
   if (back > 0)
     term.write(`\x1b[${back}D`);
@@ -96,6 +129,23 @@ function browse_history(step) {
 
 
 function send(line) {
+  if (sending !== null)
+    return;
+  render(line);
+  if (requested !== line || colored.text === line) {
+    finish_send(line);
+    return;
+  }
+  sending = line;
+  setTimeout(() => {
+    if (sending === line && prompt !== null)
+      finish_send(line);
+  }, COLOR_WAIT_MS);
+}
+
+
+function finish_send(line) {
+  sending = null;
   term.write("\n");
   if (line.trim() && history[history.length - 1] !== line)
     history.push(line);
@@ -121,6 +171,7 @@ function take_prompt(text, indent) {
   redraw();
   if (queued.length)
     send_queued();
+  replay_typeahead();
 }
 
 
@@ -132,7 +183,9 @@ function interrupt() {
     return;
   }
   term.write("^C\n");
+  sending = null;
   queued = [];
+  typeahead = [];
   prompt = null;
   buffer = "";
   cursor = 0;
@@ -195,7 +248,40 @@ const KEYS = {
 };
 
 
+// Input that arrives while no prompt is ready (the previous line is
+// still evaluating, or waiting on its colors) is held and replayed at
+// the next prompt, so typing ahead is not lost. Ctrl+C never waits.
+let typeahead = [];
+
+
+function ready_for_input() {
+  return prompt !== null && sending === null;
+}
+
+
+function replay_typeahead() {
+  const pending = typeahead;
+  typeahead = [];
+  for (const data of pending) {
+    if (ready_for_input())
+      take_input(data);
+    else
+      typeahead.push(data);
+  }
+}
+
+
 term.onData((data) => {
+  if (data !== "\x03" && !ready_for_input()) {
+    if (worker)
+      typeahead.push(data);
+    return;
+  }
+  take_input(data);
+});
+
+
+function take_input(data) {
   const key = KEYS[data];
   if (key) {
     if (prompt !== null || data === "\x03")
@@ -210,7 +296,7 @@ term.onData((data) => {
   }
   if (prompt !== null && data >= " ")
     insert(data);
-});
+}
 
 
 function session_over(text) {
@@ -227,6 +313,7 @@ const HANDLERS = {
   ready: () => term.write(ERASE_LINE),
   output: ({ text }) => term.write(text),
   prompt: ({ prompt: text, indent }) => take_prompt(text, indent),
+  colored: ({ text, ansi }) => take_colored(text, ansi),
   ended: () => session_over("Session ended."),
   failed: ({ text }) => session_over(`The session stopped: ${text}`),
   crashed: () => session_over(
@@ -241,7 +328,7 @@ function current_sample() {
 
 
 function show_source(sample) {
-  term.write(`${DIM}; ${sample.filename}\n\n${sample.source}\n${RESET}`);
+  term.write(`${DIM}; ${sample.filename}${RESET}\n\n${sample.ansi}\n`);
 }
 
 
@@ -253,6 +340,10 @@ function restart(notice) {
   buffer = "";
   cursor = 0;
   queued = [];
+  colored = { text: "", ansi: "" };
+  requested = null;
+  sending = null;
+  typeahead = [];
   term.reset();
 
   const sample = current_sample();

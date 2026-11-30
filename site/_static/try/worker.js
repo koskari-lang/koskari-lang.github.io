@@ -31,10 +31,35 @@ import traceback
 
 from koskari.cli.launch import run_command, run_entry
 from koskari.cli.repl import repl
+from koskari.lexer.discovery import special_names_for_repl
+from koskari.lexer.tokens import tokenize
 from koskari.module import new_module
 
 
 waiting = None
+special_names = special_names_for_repl()
+
+
+def colorize(text, styles):
+    # tokenize skips only the whitespace between tokens, so each token
+    # is the next occurrence of its text. Anything that breaks that,
+    # or fails to tokenize, leaves the line uncolored.
+    parts = []
+    pos = 0
+    try:
+        for tok in tokenize(text, '<input>', special_names=special_names):
+            start = text.find(tok.text, pos)
+            if start < 0:
+                return text
+            style = styles.get(tok.type)
+            parts.append(text[pos:start])
+            parts.append(f"\\x1b[{style}m{tok.text}\\x1b[0m"
+                         if style else tok.text)
+            pos = start + len(tok.text)
+    except Exception:
+        return text
+    parts.append(text[pos:])
+    return "".join(parts)
 
 
 async def prompter(prompt, default=''):
@@ -79,6 +104,7 @@ async def session(source, filename):
 
 let deliver = null;
 let raise_signal = null;
+let colorize = null;
 
 
 function post(type, fields) {
@@ -123,6 +149,9 @@ async function start(config) {
   await py.runPythonAsync(SESSION);
   deliver = py.globals.get("deliver");
   raise_signal = py.globals.get("signal");
+  const styles = py.toPy(config.styles ?? {});
+  const color = py.globals.get("colorize");
+  colorize = (text) => color(text, styles);
 
   post("ready", {});
   const session = py.globals.get("session");
@@ -148,6 +177,10 @@ self.onmessage = ({ data }) => {
       break;
     case "signal":
       raise_signal(data.name);
+      break;
+    case "color":
+      if (colorize)
+        post("colored", { text: data.text, ansi: colorize(data.text) });
       break;
   }
 };

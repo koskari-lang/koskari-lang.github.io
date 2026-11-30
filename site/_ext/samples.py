@@ -86,6 +86,73 @@ def token_classes():
     )
 
 
+# Terminal colors for the landing page classes, as SGR parameters. The
+# try page terminal is dark, so these are lighter counterparts of the
+# code window colors rather than the same values.
+TERMINAL_STYLES = {
+    'k-cm': '3;38;2;139;128;112',
+    'k-dec': '38;2;224;138;92',
+    'k-fn': '38;2;143;179;217',
+    'k-kw': '1;38;2;232;184;74',
+    'k-type': '38;2;143;179;217',
+    'k-str': '38;2;169;188;106',
+    'k-num': '38;2;217;160;102',
+    'k-pn': '38;2;156;143;120',
+}
+
+
+def token_class(token):
+    """
+    Landing page class for one Pygments token type
+
+    :param token: Pygments token type
+    :return: CSS class name, or None for plain text
+    """
+
+    for category, css in token_classes():
+        if token in category:
+            return css
+    return None
+
+
+def ansi_sample(source, name):
+    """
+    Color one sample source for the try page terminal
+
+    :param source: sample file contents
+    :param name: sample file name, used to pick the lexer
+    :return: the source with SGR escapes around its colored tokens
+    """
+
+    parts = []
+    for tok, text in sample_lexer(name).get_tokens(source):
+        style = TERMINAL_STYLES.get(token_class(tok))
+        parts.append(f"\x1b[{style}m{text}\x1b[0m" if style else text)
+    return "".join(parts).rstrip("\n")
+
+
+def kind_styles():
+    """
+    Terminal colors for koskari's own token kinds
+
+    The try page colors typed lines in the browser with koskari's
+    tokenizer, without Pygments, so this resolves each token kind
+    through the same Pygments mapping the samples use.
+
+    :return: dict of token kind to SGR parameters
+    """
+
+    from koskari.lexer.highlight import (
+        KIND_TO_PROMPT_TOOLKIT, pygments_token_type)
+
+    found = {}
+    for kind in KIND_TO_PROMPT_TOOLKIT:
+        style = TERMINAL_STYLES.get(token_class(pygments_token_type(kind)))
+        if style:
+            found[kind] = style
+    return found
+
+
 def sample_lexer(name):
     """
     Return the Pygments lexer for one sample file
@@ -111,18 +178,13 @@ def highlight_sample(source, name):
     :return: Markup holding the highlighted source
     """
 
-    classes = token_classes()
     parts = []
     for tok, text in sample_lexer(name).get_tokens(source):
         if not text:
             continue
         body = escape(text, quote=False)
-        for category, css in classes:
-            if tok in category:
-                parts.append(f'<span class="{css}">{body}</span>')
-                break
-        else:
-            parts.append(body)
+        css = token_class(tok)
+        parts.append(f'<span class="{css}">{body}</span>' if css else body)
     return Markup("".join(parts).rstrip("\n"))
 
 
@@ -187,6 +249,7 @@ def try_context(context, found):
 
     runnable = [
         {key: sample[key] for key in ('id', 'filename', 'source')}
+        | {'ansi': ansi_sample(sample['source'], sample['filename'])}
         for sample in found.values()
         if sample['filename'].endswith('.ki')]
     wheel = environ.get(WHEEL_VARIABLE)
@@ -197,6 +260,7 @@ def try_context(context, found):
         'pyodide': context['pyodide_url'],
         'version': dist_version('koskari'),
         'wheel': f"/try/{Path(wheel).name}" if wheel else None,
+        'styles': kind_styles(),
     })
 
 
