@@ -3,7 +3,7 @@
 {%- block title %}Koskari -- a Lisp that lives with Python{% endblock %}
 
 {%- block meta %}
-  <meta name="description" content="Koskari is a Lisp that runs on its own stackless evaluator inside CPython. It awaits without async markers, reads indentation as layout, and takes Python modules, classes, and objects both ways.">
+  <meta name="description" content="Koskari is a Lisp that runs inside CPython and shares its world: import Python modules, subclass Python classes, and pass objects freely in both directions. It adds macros, continuations, and async that needs no markers, written in indentation.">
   <meta property="og:title" content="Koskari">
   <meta property="og:description" content="A Lisp that lives with Python. First-class continuations, ambient async, indentation layout.">
   <meta property="og:type" content="website">
@@ -29,10 +29,10 @@
   <section class="ko-opening">
     <div>
       <h1 class="ko-h1">A Lisp that lives<br><span class="ko-accent">with Python.</span></h1>
-      <p class="ko-lede">Koskari is a Lisp that runs on its own <a class="ko-text-link" href="{{ docs_url }}/reference/vm/">stackless evaluator inside CPython</a>. It <a class="ko-text-link" href="{{ docs_url }}/guide/demand-async-and-defer/">awaits without async markers</a>, reads <a class="ko-text-link" href="{{ docs_url }}/guide/layout-and-s-expressions/">indentation as layout</a>, and takes <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/interop/">Python modules, classes, and objects both ways</a>, <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/classes-and-objects/">subclassing</a> included.</p>
+      <p class="ko-lede">Koskari is a Lisp that <a class="ko-text-link" href="{{ docs_url }}/reference/vm/">runs inside CPython</a> and shares its world: <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/interop/">import Python modules</a>, <a class="ko-text-link" href="{{ docs_url }}/tutorials/from-python/classes-and-objects/">subclass Python classes</a>, and pass objects freely in both directions. On top of that it adds macros, continuations, and <a class="ko-text-link" href="{{ docs_url }}/guide/demand-async-and-defer/">async that needs no markers</a>, all written in <a class="ko-text-link" href="{{ docs_url }}/guide/layout-and-s-expressions/">indentation</a> instead of a wall of parentheses.</p>
       <div class="ko-cta-row">
         <a class="ko-btn ko-btn-primary" href="{{ docs_url }}/quickstart/">Quickstart</a>
-        <a class="ko-btn ko-btn-secondary" href="{{ docs_url }}/tutorials/beginner/">Little Koskari</a>
+        <a class="ko-btn ko-btn-secondary" href="{{ docs_url }}/tutorials/beginner/">Learn Koskari</a>
       </div>
       <div class="ko-install">
         <span class="ko-install-cmd"><span class="ko-prompt">$</span> pip install "koskari[repl]"</span>
@@ -47,7 +47,7 @@
         </div>
         <div class="ko-code-body"><pre class="ko-code-pre">{{ samples.move_ki.code }}</pre></div>
       </div>
-      <p class="ko-compare-caption">The <span class="ko-inline-code">&amp;</span> formals receive <a class="ko-text-link" href="{{ docs_url }}/guide/bindings-and-refs/">references</a>, so one function updates a dict item, a list index, or an attribute in place.</p>
+      <p class="ko-compare-caption">The <span class="ko-inline-code">&amp;</span> passes a <a class="ko-text-link" href="{{ docs_url }}/guide/bindings-and-refs/">reference</a> instead of a value, so one <span class="ko-inline-code">move!</span> works on a dict item, a list index, or an attribute. Python has no direct equivalent.</p>
     </div>
   </section>
 
@@ -72,10 +72,10 @@
   </section>
 
   <section id="examples" class="ko-section ko-section-tight">
-    <h2 class="ko-label ko-label-tight">Three examples</h2>
+    <h2 class="ko-label ko-label-tight">What it looks like</h2>
 
     <h3 class="ko-section-title">Async without the marker</h3>
-    <p class="ko-section-lede">No function here is marked async, and <span class="ko-inline-code">sleep</span> is awaited where it is called. <span class="ko-inline-code">defer</span> holds each call for <span class="ko-inline-code">gather</span>, whose future is the one thing <a class="ko-text-link" href="{{ docs_url }}/guide/demand-async-and-defer/">awaited by hand</a>.</p>
+    <p class="ko-section-lede"><span class="ko-inline-code">fetch</span> reads like plain synchronous code and isn't marked async. Calling <span class="ko-inline-code">sleep</span> simply waits. For concurrency, <span class="ko-inline-code">defer</span> each call and hand them to <span class="ko-inline-code">gather</span>, the one place you <a class="ko-text-link" href="{{ docs_url }}/guide/demand-async-and-defer/">await by hand</a>.</p>
     <div class="ko-code-window">
       <div class="ko-code-chrome">
         <span class="ko-code-filename">{{ samples.fetch_ki.filename }}</span>
@@ -85,7 +85,7 @@
     </div>
 
     <h3 class="ko-section-title ko-section-title-spaced">A macro that retries</h3>
-    <p class="ko-section-lede"><span class="ko-inline-code">retry</span> is a <a class="ko-text-link" href="{{ docs_url }}/guide/macros-and-hygiene/">macro</a>, so its body waits until the expansion asks for it. The template is written in the same layout as the code calling it, and its names stay out of the caller's way.</p>
+    <p class="ko-section-lede">Python's <span class="ko-inline-code">with</span> can't re-run its block, so retrying usually means a decorator. <span class="ko-inline-code">retry</span> is a <a class="ko-text-link" href="{{ docs_url }}/guide/macros-and-hygiene/">macro</a>, so it can. It's written in the same layout as the code calling it, and its internal names can't collide with yours.</p>
     <div class="ko-code-window">
       <div class="ko-code-chrome">
         <span class="ko-code-filename">{{ samples.retry_ki.filename }}</span>
@@ -95,7 +95,7 @@
     </div>
 
     <h3 class="ko-section-title ko-section-title-spaced">A search, with no search engine</h3>
-    <p class="ko-section-lede"><span class="ko-inline-code">amb</span> is an ordinary function. Each call captures the rest of the search as a <a class="ko-text-link" href="{{ docs_url }}/reference/runtime/koskari-solve/">delimited continuation</a> and runs it once per choice; <span class="ko-inline-code">require</span> abandons the branches that cannot work.</p>
+    <p class="ko-section-lede">Read it as if <span class="ko-inline-code">amb</span> always guesses right. When <span class="ko-inline-code">require</span> fails, the search backs up and tries the next choice. There's no solver underneath: <span class="ko-inline-code">amb</span> is an ordinary function built on <a class="ko-text-link" href="{{ docs_url }}/reference/runtime/koskari-solve/">delimited continuations</a>.</p>
     <div class="ko-code-window">
       <div class="ko-code-chrome">
         <span class="ko-code-filename">{{ samples.triples_ki.filename }}</span>
@@ -114,7 +114,7 @@
     <div class="ko-download-grid">
       <div>
         <h2 class="ko-download-title">Get Koskari</h2>
-        <p class="ko-download-lede">Koskari is pre-alpha, published as weekly <strong class="ko-download-strong">v{{ version }}</strong> snapshots, so <a class="ko-ink-link" href="{{ docs_url }}/project/release-and-versioning/">expect the language surface to move</a>. It installs from PyPI and <a class="ko-ink-link" href="{{ docs_url }}/faq/#which-python-versions-and-platforms">runs on CPython 3.9 through 3.14 on Linux and macOS</a>. It is <a class="ko-ink-link" href="{{ docs_url }}/faq/#what-is-it-not">not a replacement for Python</a>. A Python program can also <a class="ko-ink-link" href="{{ docs_url }}/guide/hosting-from-python/">embed it</a>.</p>
+        <p class="ko-download-lede">Koskari is pre-alpha. A new <strong class="ko-download-strong">v{{ version }}</strong> snapshot reaches PyPI each week, and <a class="ko-ink-link" href="{{ docs_url }}/project/release-and-versioning/">the language can still change</a> between them, so pin a version if you build on it. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#which-python-versions-and-platforms">runs on CPython 3.9 through 3.14 on Linux and macOS</a>. It <a class="ko-ink-link" href="{{ docs_url }}/faq/#what-is-it-not">isn't a replacement for Python</a>: it runs alongside it, and a Python program can <a class="ko-ink-link" href="{{ docs_url }}/guide/hosting-from-python/">embed it</a>.</p>
         <div class="ko-platform-tags">
           <span class="ko-platform-tag">Linux</span>
           <span class="ko-platform-tag">macOS</span>
