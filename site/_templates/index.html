@@ -10,6 +10,35 @@
   <meta property="og:url" content="https://koskari.org/">
   <meta property="og:image" content="https://koskari.org/_static/koskari-icon-256.png">
   <link rel="canonical" href="https://koskari.org/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": "https://koskari.org/#koskari",
+    "name": "Koskari",
+    "description": "A Lisp dialect for Python",
+    "url": "https://koskari.org/",
+    "codeRepository": "https://github.com/koskari-lang/koskari",
+    "programmingLanguage": [
+      {"@type": "ComputerLanguage", "name": "C"},
+      {"@type": "ComputerLanguage", "name": "Python"}
+    ],
+    "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+    "author": {"@type": "Person", "name": "Christopher O'Brien"},
+    "sameAs": [
+      "https://github.com/koskari-lang/koskari",
+      "https://pypi.org/project/koskari/"
+    ],
+    "subjectOf": [
+      {"@type": "WebSite", "@id": "https://docs.koskari.org/",
+       "name": "Koskari documentation", "url": "https://docs.koskari.org/"},
+      {"@type": "WebSite", "@id": "https://corpus.koskari.org/",
+       "name": "Koskari Corpus MCP", "url": "https://corpus.koskari.org/"},
+      {"@type": "Dataset", "@id": "https://huggingface.co/datasets/koskari/koskari",
+       "name": "Koskari language corpus", "url": "https://huggingface.co/datasets/koskari/koskari"}
+    ]
+  }
+  </script>
 {%- endblock %}
 
 {%- block brand_extra %}
