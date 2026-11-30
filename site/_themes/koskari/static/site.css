@@ -103,4 +103,9 @@
   scrollbar-width: thin;
 }
 
+/* Matches the narrow terminal font in try.js */
+@media (max-width: 480px) {
+  .ko-try-terminal { padding: 8px; }
+}
+
 /* The end. */

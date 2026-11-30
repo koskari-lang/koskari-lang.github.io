@@ -33,11 +33,22 @@ const RESET = "\x1b[0m";
 const ERASE_LINE = "\r\x1b[K";
 
 
+// A phone-width terminal at the desktop size holds under 40 columns,
+// which wraps the samples mid-token, so narrow screens get a smaller
+// font that keeps the longest sample line (about 48 columns) whole.
+const NARROW = matchMedia("(max-width: 480px)");
+
+
+function font_size() {
+  return NARROW.matches ? 11 : 14;
+}
+
+
 const term = new Terminal({
   convertEol: true,
   cursorBlink: true,
   fontFamily: '"JetBrains Mono", monospace',
-  fontSize: 14,
+  fontSize: font_size(),
   theme: {
     background: "#1c1812",
     foreground: "#EDE6D7",
@@ -48,11 +59,21 @@ const term = new Terminal({
 const fit = new FitAddon.FitAddon();
 term.loadAddon(fit);
 term.open(document.getElementById("try-terminal"));
-fit.fit();
-addEventListener("resize", () => fit.fit());
+
+
+function refit() {
+  const size = font_size();
+  if (term.options.fontSize !== size)
+    term.options.fontSize = size;
+  fit.fit();
+}
+
+
+refit();
+addEventListener("resize", refit);
 // The cell size is measured from the font, so measure again once the
 // web font has replaced the fallback.
-document.fonts.ready.then(() => fit.fit());
+document.fonts.ready.then(refit);
 
 
 let worker = null;
