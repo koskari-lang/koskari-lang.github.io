@@ -3,13 +3,15 @@
 > Koskari is a Lisp dialect for Python. Source files (.ki) combine an
 > indentation-based layout syntax with s-expressions, are expanded
 > through hygienic macros, and compile to bytecode that runs on
-> Koskari's own stackless evaluator inside CPython (3.9 through 3.14).
+> Koskari's own stackless evaluator, in the same process as CPython
+> (3.9 through 3.14) and on Python's objects directly.
 
 Koskari code and Python code import each other directly: Koskari
 modules, functions, and classes are ordinary Python objects, and Python
 classes can be subclassed from Koskari. Awaitable values are awaited
 where they are used, with no async markers. The evaluator supports
-tail calls, delimited multi-shot continuations, and call/cc.
+tail calls, delimited multi-shot continuations, call/cc, and dynamic
+extents, and refs give a handle on a variable, item, or attribute.
 
 Koskari is not Python and not Scheme. Priors from either language
 produce invalid or wrong source. Before writing Koskari, consult the
@@ -48,6 +50,11 @@ Client configuration:
 
 - [AI Catalog](https://koskari.org/.well-known/ai-catalog.json): machine-readable catalog listing the MCP Server Card for koskari-corpus
 
+## Documentation
+
+- [Koskari documentation](https://docs.koskari.org/): quickstart, tutorials, guide, and reference
+
 ## Optional
 
+- [Try Koskari](https://koskari.org/try/): a Koskari session in the browser, running on Pyodide, preloaded with the landing page samples
 - [Corpus service](https://corpus.koskari.org/): human-readable landing page for the MCP service
