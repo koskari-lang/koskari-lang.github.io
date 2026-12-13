@@ -129,7 +129,7 @@ async function load_koskari(py, config) {
     return;
   }
   await py.loadPackage("micropip");
-  await py.pyimport("micropip").install(`koskari==${config.version}`);
+  await py.pyimport("micropip").install.callKwargs(config.requirement, { pre: true });
 }
 
 

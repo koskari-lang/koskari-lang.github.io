@@ -18,11 +18,17 @@ make purge      # remove build output and .venv
 ```
 
 The first build creates `.venv` and installs the pinned packages from
-`requirements.txt`. The koskari pin there sets the version the landing
-page advertises.
+`requirements.txt`. The koskari requirement there names a release
+series, such as the 0.3.0 pre-releases, and each build highlights the
+samples with the newest snapshot in it. The landing and try pages show
+the series (0.3.0-dev), not the snapshot, so they need rebuilding only
+when the series moves on, by changing that line.
 
-The interactive page at `/try/` installs the pinned koskari from PyPI, so
-it needs that release to carry a Pyodide wheel. To work ahead of one,
+The interactive page at `/try/` installs `koskari[repl]` from PyPI in the
+browser, taking the newest snapshot of the same series each time it
+loads, so it needs a snapshot of that series to carry a Pyodide wheel.
+An existing `.venv` keeps the snapshot it was built with: run
+`make purge` to pick up a newer one locally. To work ahead of a release,
 point `KOSKARI_WHEEL` at a wheel built by `make wheel-pyodide` in the
 koskari repository, and the build serves it beside the page:
 

@@ -240,6 +240,23 @@ def koskari_version():
     return version.base_version
 
 
+def koskari_requirement():
+    """
+    Requirement the try page installs koskari by in the browser
+
+    It names the base release of the installed koskari rather than the
+    snapshot itself, so the page loads the newest snapshot of that
+    release each time it opens, without a rebuild. The lower bound
+    admits pre-releases, and the REPL extra brings in what the
+    interactive session needs.
+
+    :return: requirement string for micropip
+    """
+
+    base = Version(dist_version('koskari')).base_version
+    return f"koskari[repl]>={base}.dev0,=={base}.*"
+
+
 def try_scripts_version(srcdir):
     """
     Content hash of the try page scripts
@@ -282,7 +299,7 @@ def try_context(context, found, srcdir):
     context['try_samples_json'] = script_json(runnable)
     context['try_config'] = script_json({
         'pyodide': context['pyodide_url'],
-        'version': dist_version('koskari'),
+        'requirement': koskari_requirement(),
         'wheel': f"/try/{Path(wheel).name}" if wheel else None,
         'styles': kind_styles(),
         'scripts': scripts,
